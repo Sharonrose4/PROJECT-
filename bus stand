@@ -1,0 +1,91 @@
+import java.util.*;
+
+public class BusStandManagement {
+    static Scanner sc = new Scanner(System.in);
+
+    // Buses
+    static String[] bName = new String[10], bRoute = new String[10], bTime = new String[10];
+    static int[] bSeats = new int[10], bAvail = new int[10];
+    static double[] bFare = new double[10];
+    static int bCount = 0;
+
+    // Tickets
+    static String[] tPassenger = new String[30];
+    static int[] tBus = new int[30], tSeats = new int[30];
+    static double[] tAmount = new double[30];
+    static int tCount = 0;
+
+    public static void main(String[] args) {
+        addBus("TN01", "Chennai - Madurai",  "06:00", 40, 350);
+        addBus("TN02", "Chennai - Coimbatore","09:00", 40, 450);
+        addBus("TN03", "Madurai - Trichy",   "11:00", 30, 200);
+
+        while (true) {
+            System.out.println("""
+                \n==== BUS STAND MANAGEMENT ====
+                1.Add Bus     2.List Buses
+                3.Book Ticket 4.List Tickets
+                5.Cancel      0.Exit""");
+            int ch = sc.nextInt(); sc.nextLine();
+            switch (ch) {
+                case 1 -> { System.out.print("Bus No: ");   String bn=sc.nextLine();
+                             System.out.print("Route: ");   String r=sc.nextLine();
+                             System.out.print("Time: ");    String t=sc.nextLine();
+                             System.out.print("Seats: ");   int s=sc.nextInt(); sc.nextLine();
+                             System.out.print("Fare: ");    double f=sc.nextDouble(); sc.nextLine();
+                             addBus(bn,r,t,s,f); }
+                case 2 -> listBuses();
+                case 3 -> bookTicket();
+                case 4 -> listTickets();
+                case 5 -> cancel();
+                case 0 -> { System.out.println("Bye!"); return; }
+                default -> System.out.println("Invalid.");
+            }
+        }
+    }
+
+    static void addBus(String bn, String r, String t, int s, double f) {
+        bName[bCount]=bn; bRoute[bCount]=r; bTime[bCount]=t;
+        bSeats[bCount]=s; bAvail[bCount]=s; bFare[bCount]=f;
+        System.out.println("Bus added. ID:"+bCount++);
+    }
+
+    static void listBuses() {
+        System.out.println("ID  Bus   Route                      Time   Seats  Avail  Fare");
+        for (int i=0;i<bCount;i++)
+            System.out.printf("%-3d %-6s %-27s %-7s %-6d %-6d %.0f%n",
+                i,bName[i],bRoute[i],bTime[i],bSeats[i],bAvail[i],bFare[i]);
+    }
+
+    static void bookTicket() {
+        listBuses();
+        System.out.print("Bus ID: ");       int bid=sc.nextInt(); sc.nextLine();
+        if (bid>=bCount) { System.out.println("Invalid."); return; }
+        if (bAvail[bid]==0) { System.out.println("No seats available."); return; }
+        System.out.print("Passenger Name: "); tPassenger[tCount]=sc.nextLine();
+        System.out.print("No. of Seats: ");   int s=sc.nextInt(); sc.nextLine();
+        if (s>bAvail[bid]) { System.out.println("Only "+bAvail[bid]+" seats left."); return; }
+        tBus[tCount]=bid; tSeats[tCount]=s;
+        tAmount[tCount]=s*bFare[bid]; bAvail[bid]-=s;
+        System.out.printf("Ticket Booked! ID:%d | Total: %.0f%n", tCount, tAmount[tCount]);
+        tCount++;
+    }
+
+    static void listTickets() {
+        if (tCount==0) { System.out.println("No tickets booked."); return; }
+        System.out.println("ID  Passenger       Bus    Route                      Seats  Amount");
+        for (int i=0;i<tCount;i++)
+            if (tAmount[i]>=0)
+                System.out.printf("%-3d %-15s %-7s %-27s %-6d %.0f%n",
+                    i,tPassenger[i],bName[tBus[i]],bRoute[tBus[i]],tSeats[i],tAmount[i]);
+    }
+
+    static void cancel() {
+        listTickets();
+        System.out.print("Ticket ID: "); int id=sc.nextInt(); sc.nextLine();
+        if (id>=tCount||tAmount[id]<0) { System.out.println("Invalid."); return; }
+        bAvail[tBus[id]]+=tSeats[id];
+        System.out.println("Cancelled. Refund: "+tAmount[id]);
+        tAmount[id]=-1;
+    }
+}
